@@ -8,7 +8,9 @@ that subdivide when a joint jump is too large).
 """
 
 from math import ceil
+from typing import Optional
 
+from compas.data import Data
 from compas.geometry import Frame
 from compas.geometry import Point
 from compas.geometry import Quaternion
@@ -23,7 +25,7 @@ __all__ = [
 ]
 
 
-class FrameInterpolator:
+class FrameInterpolator(Data):
     """Interpolate between two frames with bounded Cartesian and angular steps.
 
     All the properties are read-only and are computed during initialization.
@@ -58,7 +60,9 @@ class FrameInterpolator:
         max_step_angle: float = 0.1,
         min_step_distance: float = 0.0001,
         min_step_angle: float = 0.0001,
+        name: Optional[str] = None,
     ):
+        super().__init__(name=name)
         self.start_frame = start_frame
         self.end_frame = end_frame
         self.max_step_distance = max_step_distance
@@ -78,6 +82,17 @@ class FrameInterpolator:
         num_steps_by_angle = ceil(self._total_angle / self.max_step_angle)
         # NOTE: Minimum of 1 step is used, this step is equal to the end_frame itself.
         self._regular_interpolation_steps = max(num_steps_by_distance, num_steps_by_angle, 1)
+
+    @property
+    def __data__(self) -> dict:
+        return {
+            "start_frame": self.start_frame,
+            "end_frame": self.end_frame,
+            "max_step_distance": self.max_step_distance,
+            "max_step_angle": self.max_step_angle,
+            "min_step_distance": self.min_step_distance,
+            "min_step_angle": self.min_step_angle,
+        }
 
     @property
     def total_distance(self) -> float:
@@ -172,7 +187,7 @@ class FrameInterpolator:
         return (delta_distance, delta_angle, True)
 
 
-class PointAxisInterpolator:
+class PointAxisInterpolator(Data):
     """Interpolate between two point-axis pairs with bounded position/angle steps.
 
     All the properties are read-only and are computed during initialization.
@@ -198,7 +213,9 @@ class PointAxisInterpolator:
         end_point_axis: tuple[Point, Vector],
         max_step_distance: float = 0.01,
         max_step_angle: float = 0.1,
+        name: Optional[str] = None,
     ):
+        super().__init__(name=name)
         self.start_point, self.start_axis = start_point_axis
         self.end_point, self.end_axis = end_point_axis
         self.max_step_distance = max_step_distance
@@ -216,6 +233,15 @@ class PointAxisInterpolator:
 
         # NOTE: Minimum of 1 step is used, this step is equal to the end point-axis itself.
         self._regular_interpolation_steps = max(num_steps_by_distance, num_steps_by_angle, 1)
+
+    @property
+    def __data__(self) -> dict:
+        return {
+            "start_point_axis": [self.start_point, self.start_axis],
+            "end_point_axis": [self.end_point, self.end_axis],
+            "max_step_distance": self.max_step_distance,
+            "max_step_angle": self.max_step_angle,
+        }
 
     @property
     def total_distance(self) -> float:

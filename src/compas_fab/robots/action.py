@@ -21,7 +21,7 @@ __all__ = [
 ]
 
 
-class Action:
+class Action(Data):
     """A single action within an [ActionChain][compas_fab.robots.ActionChain].
 
     An action is the atomic unit of a chain. It wraps a `start_state` (the cell
@@ -90,7 +90,7 @@ class Action:
         tags: Optional[list[str]] = None,
         attributes: Optional[dict[str, Any]] = None,
     ):
-        self.name = name
+        super().__init__(name=name)
         self.start_state = start_state
         self.trajectory = trajectory
         self.post_state = post_state
@@ -125,6 +125,17 @@ class Action:
     @property
     def end_state(self) -> Optional["RobotCellState"]:
         return self.post_state
+
+    @property
+    def __data__(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "start_state": self.start_state,
+            "trajectory": self.trajectory,
+            "post_state": self.post_state,
+            "description": self.description,
+            "attributes": self.attributes,
+        }
 
 
 class ActionChain(Data):

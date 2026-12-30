@@ -30,6 +30,12 @@ Value-list dropdowns come in two flavours:
 
 import compas
 
+from .moveit_options import MoveItPlannerOptions
+
+__all__ = [
+    "MoveItPlannerOptions",
+]
+
 if compas.RHINO:
     from .scene import (
         ReachabilityMapObject,
@@ -40,14 +46,12 @@ if compas.RHINO:
     from .cell_builder import register_models_into_cell
     from .diagnostics import collision_diagnostic
     from .joint_sliders import ensure_joint_sliders
-    from .moveit_options import MoveItPlannerOptions
     from .sticky_cache import cache_scene_object
     from .value_list import ensure_boolean_toggle
     from .value_list import ensure_dynamic_value_list
     from .value_list import ensure_value_list
 
-    __all__ = [
-        "MoveItPlannerOptions",
+    __all__ += [
         "ReachabilityMapObject",
         "RigidBodyObject",
         "RobotCellObject",
