@@ -18,3 +18,4 @@
 - Victor Pok Yin Leung <<leung@arch.ethz.ch>> [@yck011522](https://github.com/yck011522)
 - Begüm Saral <<begum.saral@tum.de>> [@begums](https://github.com/begums)
 - OmniLink [@omnilink-tech](https://github.com/omnilink-tech)
+- Junhao Chen <<yisuanwang@gmail.com>> [@yisuanwang](https://github.com/yisuanwang)

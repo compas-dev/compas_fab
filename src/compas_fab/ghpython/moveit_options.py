@@ -2,8 +2,10 @@
 
 from typing import Optional
 
+from compas.data import Data
 
-class MoveItPlannerOptions:
+
+class MoveItPlannerOptions(Data):
     """Advanced load options for the `MoveIt Planner` Grasshopper component.
 
     Produced by the `MoveIt Planner Options` component and consumed by the
@@ -34,10 +36,20 @@ class MoveItPlannerOptions:
         urdf_param_name: Optional[str] = None,
         srdf_param_name: Optional[str] = None,
         http_file_server_base_url: Optional[str] = None,
+        name: Optional[str] = None,
     ):
+        super().__init__(name=name)
         self.urdf_param_name = urdf_param_name
         self.srdf_param_name = srdf_param_name
         self.http_file_server_base_url = http_file_server_base_url
+
+    @property
+    def __data__(self) -> dict:
+        return {
+            "urdf_param_name": self.urdf_param_name,
+            "srdf_param_name": self.srdf_param_name,
+            "http_file_server_base_url": self.http_file_server_base_url,
+        }
 
     def to_load_kwargs(self) -> dict:
         """Return only the set fields as kwargs for `RosClient.load_robot_cell`."""

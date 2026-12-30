@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* Updated remaining entity classes (`Action`, `Inertia`, `FrameInterpolator`, `PointAxisInterpolator`, `OrthonormalVectorsFromAxisGenerator`, `DeviationVectorsGenerator`, and `MoveItPlannerOptions`) to inherit from `compas.data.Data` with `__data__` serialization support, and exposed `MoveItPlannerOptions` unconditionally from `compas_fab.ghpython`.
 * Removed the `rc` pre-release step from the version bump configuration: `invoke release patch|minor|major` now produces the final version directly.
 
 ### Removed

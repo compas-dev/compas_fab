@@ -1,4 +1,7 @@
 import pytest
+from compas.data import Data
+from compas.data import json_dumps
+from compas.data import json_loads
 
 from compas_fab.robots import Action
 from compas_fab.robots import ActionChain
@@ -256,3 +259,80 @@ def test_serialization_roundtrip(cell_and_state, traj1, traj2):
     # second trajectory's start_state == grasped_state (the post_state preceding it)
     retract = loaded.action_by_name("retract")
     assert retract.trajectory.start_state.robot_configuration.joint_values == loaded.action_by_name("grasp").post_state.robot_configuration.joint_values
+
+
+def test_action_data_serialization_roundtrip(cell_and_state, traj1):
+    _, state = cell_and_state
+    post_state = state.copy()
+    post_state.robot_configuration.joint_values = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
+
+    traj_action = Action(
+        name="approach",
+        start_state=state,
+        trajectory=traj1,
+        post_state=post_state,
+        description="approach pickup",
+        tags=["approach", "linear"],
+        attributes={"speed": 0.25},
+    )
+    assert isinstance(traj_action, Data)
+
+    restored_from_data = Action.__from_data__(traj_action.__data__)
+    assert restored_from_data.name == "approach"
+    assert restored_from_data.description == "approach pickup"
+    assert restored_from_data.tags == ["approach", "linear"]
+    assert restored_from_data.attributes["speed"] == 0.25
+    assert restored_from_data.is_trajectory
+    assert restored_from_data.duration == pytest.approx(2.0)
+
+    restored_json = json_loads(json_dumps(traj_action))
+    assert isinstance(restored_json, Action)
+    assert restored_json.guid == traj_action.guid
+    assert restored_json.name == "approach"
+    assert restored_json.description == "approach pickup"
+    assert restored_json.tags == ["approach", "linear"]
+    assert restored_json.attributes["speed"] == 0.25
+    assert restored_json.start_state.robot_configuration.joint_values == state.robot_configuration.joint_values
+    assert restored_json.post_state.robot_configuration.joint_values == post_state.robot_configuration.joint_values
+    assert restored_json.trajectory.time_from_start == pytest.approx(2.0)
+
+    copied = traj_action.copy()
+    assert isinstance(copied, Action)
+    assert copied.guid != traj_action.guid
+    copied.tags.append("extra")
+    copied.attributes["speed"] = 1.0
+    assert traj_action.tags == ["approach", "linear"]
+    assert traj_action.attributes["speed"] == 0.25
+
+    state_action = Action(name="grasp", start_state=state, post_state=post_state, tags=["io"])
+    restored_state_action = json_loads(json_dumps(state_action))
+    assert isinstance(restored_state_action, Action)
+    assert not restored_state_action.is_trajectory
+    assert restored_state_action.duration == 0.0
+    assert restored_state_action.end_state.robot_configuration.joint_values == post_state.robot_configuration.joint_values
+    assert restored_state_action.tags == ["io"]
+
+    standalone = Action(name="placeholder")
+    restored_standalone = json_loads(json_dumps(standalone))
+    assert restored_standalone.name == "placeholder"
+    assert restored_standalone.start_state is None
+    assert restored_standalone.trajectory is None
+    assert restored_standalone.post_state is None
+    assert restored_standalone.tags == []
+
+
+def test_action_chain_json_roundtrip(cell_and_state, traj1, traj2):
+    cell, state = cell_and_state
+    grasped = state.copy()
+    chain = (
+        ActionChain(name="json_pnp", start_state=state, robot_cell=cell, description="full")
+        .append_trajectory("approach", traj1, tags=["approach"])
+        .append_state_change("grasp", grasped)
+        .append_trajectory("retract", traj2)
+    )
+    loaded = json_loads(json_dumps(chain))
+    assert isinstance(loaded, ActionChain)
+    assert loaded.guid == chain.guid
+    assert [a.name for a in loaded] == ["approach", "grasp", "retract"]
+    assert all(isinstance(a, Data) for a in loaded)
+    assert loaded.duration == pytest.approx(chain.duration)

@@ -1,5 +1,6 @@
 import math
 
+from compas.data import Data
 from compas.geometry import Frame
 from compas.geometry import Plane
 from compas.geometry import Rotation
@@ -8,7 +9,7 @@ from compas.geometry import Vector
 from compas_fab.utilities import arange
 
 
-class OrthonormalVectorsFromAxisGenerator:
+class OrthonormalVectorsFromAxisGenerator(Data):
     """Generate vectors that are orthonormal to an axis.
 
     Parameters
@@ -33,10 +34,19 @@ class OrthonormalVectorsFromAxisGenerator:
     [None, None, None]
     """
 
-    def __init__(self, axis, angle_step, start_vector=None):
+    def __init__(self, axis, angle_step, start_vector=None, name=None):
+        super().__init__(name=name)
         self.axis = axis
         self.angle_step = angle_step
         self.start_vector = start_vector
+
+    @property
+    def __data__(self):
+        return {
+            "axis": self.axis,
+            "angle_step": self.angle_step,
+            "start_vector": self.start_vector,
+        }
 
     @property
     def start_vector(self):
@@ -69,7 +79,7 @@ class OrthonormalVectorsFromAxisGenerator:
                 yield f.to_world_coordinates(Vector(x, y, 0))
 
 
-class DeviationVectorsGenerator:
+class DeviationVectorsGenerator(Data):
     """Calculates equally distributed vectors that deviate from the specified one by a maximal angle of `max_alpha`.
 
     Parameters
@@ -96,10 +106,19 @@ class DeviationVectorsGenerator:
     [None, None, None, None]
     """
 
-    def __init__(self, axis, max_alpha, step):
+    def __init__(self, axis, max_alpha, step, name=None):
+        super().__init__(name=name)
         self.axis = axis
         self.max_alpha = float(max_alpha)
         self.step = int(step)
+
+    @property
+    def __data__(self):
+        return {
+            "axis": self.axis,
+            "max_alpha": self.max_alpha,
+            "step": self.step,
+        }
 
     @property
     def axis(self):

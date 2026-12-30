@@ -1,3 +1,6 @@
+from typing import Optional
+
+from compas.data import Data
 from compas.geometry import Point
 
 __all__ = [
@@ -5,7 +8,7 @@ __all__ = [
 ]
 
 
-class Inertia:
+class Inertia(Data):
     """The moments of inertia represent the spatial distribution of mass in a rigid body.
 
     It depends on the mass, size, and shape of a rigid body with units of
@@ -42,10 +45,19 @@ class Inertia:
     free software MeshLab, referring to this great [tutorial](http://gazebosim.org/tutorials?tut=inertia).
     """
 
-    def __init__(self, inertia_tensor: list[float], mass: float, center_of_mass: Point) -> None:
+    def __init__(self, inertia_tensor: list[float], mass: float, center_of_mass: Point, name: Optional[str] = None) -> None:
+        super().__init__(name=name)
         self.inertia_tensor = inertia_tensor
         self.mass = mass
         self.center_of_mass = Point(*center_of_mass)
+
+    @property
+    def __data__(self) -> dict:
+        return {
+            "inertia_tensor": self.inertia_tensor,
+            "mass": self.mass,
+            "center_of_mass": self.center_of_mass,
+        }
 
     @property
     def principal_moments(self) -> list[float]:
